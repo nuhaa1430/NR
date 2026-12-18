@@ -1,0 +1,1955 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>جوال صالون لمسة حرير • iOS</title>
+  <style>
+    /* ================= DESIGN TOKENS & WALLPAPER VARIABLES ================= */
+    :root {
+      --bg-outer: #07080b;
+      --white: #ffffff;
+      --ios-blue: #0a84ff;
+      --ios-green: #30d158;
+      --ios-red: #ff453a;
+      --ios-yellow: #ffd60a;
+      --wallpaper: url('GEM_PHOTO_8DD06346-3D48-4A06-802B-E7C4B1859C77_L0_001_A8E44508-20E9-4F1E-B960-600467E69D5D_IMG_0609.jpeg');
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #181b24 0%, #06070a 75%);
+      color: var(--white);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Tahoma, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      overflow-y: auto;
+      touch-action: manipulation;
+    }
+
+    /* ================= iPHONE FRAME ================= */
+    .iphone-frame {
+      width: 100vw;
+      max-width: 100%;
+      min-height: 100vh;
+      height: 100dvh;
+      background: #000;
+      border-radius: 0;
+      border: none;
+      box-shadow: none;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      isolation: isolate;
+      touch-action: manipulation;
+    }
+
+    /* Unified Wallpaper Layer */
+    .wallpaper-layer {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0%, rgba(0, 0, 0, 0.18) 45%, rgba(0, 0, 0, 0.56) 100%),
+        var(--wallpaper);
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      z-index: 0;
+      pointer-events: none;
+      transition: filter 0.35s ease, transform 0.35s ease;
+    }
+
+    .wallpaper-layer.blurred {
+      filter: blur(14px) brightness(0.66);
+      transform: scale(1.06);
+    }
+
+    /* iOS Status Bar & Dynamic Island */
+    .ios-top-chrome {
+      position: relative;
+      z-index: 30;
+      padding: 10px 20px 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--white);
+      flex-shrink: 0;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.55);
+    }
+
+    .ios-top-chrome.app-mode {
+      background: rgba(12, 13, 17, 0.96);
+      text-shadow: none;
+    }
+
+    .status-time {
+      font-variant-numeric: tabular-nums;
+      min-width: 48px;
+    }
+
+    .dynamic-island {
+      width: 122px;
+      height: 31px;
+      background: #000000;
+      border-radius: 22px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .dynamic-island.expanded {
+      width: 215px;
+      height: 38px;
+      padding: 0 12px;
+    }
+
+    .island-camera {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2a4878, #080b12 70%);
+      border: 1px solid #1b2234;
+      flex-shrink: 0;
+    }
+
+    .island-live-text {
+      font-size: 11px;
+      font-weight: 600;
+      color: #4ade80;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      max-width: 0;
+      transition: all 0.25s ease;
+    }
+
+    .dynamic-island.expanded .island-live-text {
+      opacity: 1;
+      max-width: 160px;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      direction: ltr;
+    }
+
+    .ios-battery {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .battery-body {
+      width: 25px;
+      height: 12.5px;
+      border: 1.4px solid rgba(255, 255, 255, 0.88);
+      border-radius: 4px;
+      padding: 1.5px;
+      display: flex;
+      align-items: center;
+    }
+
+    .battery-fill {
+      width: 88%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 2px;
+    }
+
+    .battery-cap {
+      width: 2px;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* Floating Push Banner */
+    .ios-banner {
+      position: absolute;
+      top: 50px;
+      left: 12px;
+      right: 12px;
+      z-index: 45;
+      background: rgba(28, 30, 38, 0.92);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
+      padding: 11px 14px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+      transform: translateY(-150%);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      cursor: pointer;
+    }
+
+    .ios-banner.show {
+      transform: translateY(0);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .banner-app-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .banner-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2px;
+    }
+
+    .banner-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .banner-time {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .banner-text {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.9);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Screens */
+    .screen {
+      position: relative;
+      z-index: 10;
+      flex: 1;
+      display: none;
+      flex-direction: column;
+      overflow-y: auto;
+      overflow-x: hidden;
+      touch-action: pan-y;
+    }
+
+    .screen.active {
+      display: flex;
+      animation: screenAppear 0.22s ease;
+    }
+
+    @keyframes screenAppear {
+      from { opacity: 0; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* ================= LOCK SCREEN ================= */
+    .lock-screen {
+      padding: 10px 16px 12px;
+      justify-content: space-between;
+      text-align: center;
+    }
+
+    .lock-header {
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .lock-padlock {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-bottom: 2px;
+    }
+
+    .lock-date-ios {
+      font-size: 16px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.95);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
+    }
+
+    .lock-clock-ios {
+      font-size: 68px;
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -2px;
+      color: rgba(255, 255, 255, 0.96);
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.65);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lock-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: right;
+      margin: 10px 0;
+      overflow-y: auto;
+      max-height: 52vh;
+      padding: 2px 0;
+    }
+
+    .lock-notif {
+      background: rgba(24, 26, 34, 0.74);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 18px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .lock-bottom-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 10px 4px;
+      flex-shrink: 0;
+    }
+
+    .lock-quick-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(20, 22, 28, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #fff;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .swipe-unlock-pill {
+      background: rgba(18, 20, 26, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #fff;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+    }
+
+    /* ================= PASSCODE SCREEN ================= */
+    .passcode-screen {
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .passcode-title {
+      font-size: 19px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .passcode-sub {
+      font-size: 13px;
+      color: #86efac;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .passcode-dots {
+      display: flex;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .passcode-dots.shake {
+      animation: shakeDots 0.35s ease;
+    }
+
+    @keyframes shakeDots {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-6px); }
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.6px solid rgba(255, 255, 255, 0.9);
+      background: transparent;
+      transition: all 0.14s ease;
+    }
+
+    .dot.filled {
+      background: #ffffff;
+      transform: scale(1.08);
+    }
+
+    .ios-keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 76px);
+      gap: 15px 22px;
+      direction: ltr;
+      position: relative;
+      z-index: 25;
+      pointer-events: auto;
+    }
+
+    .ios-key {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      z-index: 26;
+      pointer-events: auto;
+    }
+
+    .ios-key {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-family: inherit;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .ios-key:active {
+      background: rgba(255, 255, 255, 0.38);
+      transform: scale(0.95);
+    }
+
+    button, [onclick] {
+      touch-action: manipulation;
+      cursor: pointer;
+    }
+
+    .app-launcher {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      padding: 0;
+      color: #fff;
+      font-family: inherit;
+    }
+
+    .home-screen {
+      padding: 14px 18px 18px;
+      justify-content: space-between;
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px 12px;
+      margin-bottom: auto;
+    }
+
+    .wallpaper-layer {
+      background-image:
+        radial-gradient(circle at 20% 18%, rgba(236, 72, 153, 0.34), transparent 45%),
+        radial-gradient(circle at 82% 26%, rgba(56, 189, 248, 0.28), transparent 48%),
+        linear-gradient(180deg, #171923 0%, #0d1017 55%, #07080c 100%),
+        var(--wallpaper);
+    }
+
+    .app-launcher:active .squircle {
+      transform: scale(0.92);
+    }
+
+    .squircle {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 10px 22px rgba(0, 0, 0, 0.48),
+        inset 0 1px 1px rgba(255, 255, 255, 0.35);
+      transition: transform 0.14s ease;
+    }
+
+    .squircle.dock-size {
+      width: 56px;
+      height: 56px;
+      border-radius: 15px;
+    }
+
+    .squircle-inner {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .squircle img.icon-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .squircle svg.icon-svg {
+      width: 62%;
+      height: 62%;
+      display: block;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.28));
+    }
+
+    .banner-app-icon svg.icon-svg {
+      width: 64%;
+      height: 64%;
+      display: block;
+    }
+
+    .icon-wa-bg {
+      background: linear-gradient(180deg, #52f078 0%, #25d366 55%, #128c7e 100%);
+    }
+
+    .icon-x-bg {
+      background: radial-gradient(circle at 30% 20%, #26282e 0%, #050507 75%);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .icon-phone-bg {
+      background: linear-gradient(180deg, #43ea6b 0%, #18c243 100%);
+    }
+
+    .icon-notes-bg {
+      background: #ffffff;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    .ios-badge {
+      position: absolute;
+      top: -6px;
+      left: -6px;
+      min-width: 21px;
+      height: 21px;
+      padding: 0 6px;
+      border-radius: 999px;
+      background: #ff3b30;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
+      z-index: 5;
+    }
+
+    .app-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+
+    .ios-dock {
+      background: rgba(25, 27, 35, 0.62);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 30px;
+      padding: 11px 14px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    /* ================= IN-APP SHARED HEADERS ================= */
+    .app-screen {
+      background: #0b0c10;
+      padding: 0;
+    }
+
+    .ios-nav-bar {
+      background: rgba(18, 20, 26, 0.96);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .ios-back-btn {
+      background: none;
+      border: none;
+      color: var(--ios-blue);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 2px;
+    }
+
+    .ios-nav-title {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* ================= WHATSAPP APP ================= */
+    .wa-screen {
+      background: #0b141a;
+    }
+
+    .wa-search-bar {
+      margin: 10px 12px;
+      background: #1f2c34;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: #8696a0;
+    }
+
+    .wa-list {
+      display: flex;
+      flex-direction: column;
+      padding: 0 10px 20px;
+      gap: 6px;
+    }
+
+    .wa-chat-item {
+      background: #111b21;
+      border: 1px solid #1d2a32;
+      border-radius: 16px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: #fff;
+      font-family: inherit;
+      text-align: right;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .wa-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .wa-chat-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .wa-chat-name {
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .wa-chat-snippet {
+      font-size: 12.5px;
+      color: #8696a0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-chat-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .wa-time {
+      font-size: 11px;
+      color: #00a884;
+      font-weight: 600;
+    }
+
+    .wa-unread {
+      background: #00a884;
+      color: #0b141a;
+      font-size: 11px;
+      font-weight: 700;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 5px;
+    }
+
+    .wa-thread-wrap {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .wa-messages-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background-color: #0b141a;
+    }
+
+    .wa-date-chip {
+      align-self: center;
+      background: #182229;
+      color: #8696a0;
+      font-size: 11px;
+      padding: 4px 12px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+    }
+
+    .wa-msg {
+      max-width: 82%;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      word-wrap: break-word;
+    }
+
+    .wa-msg.client {
+      align-self: flex-start;
+      background: #202c33;
+      color: #e9edef;
+      border-top-right-radius: 4px;
+    }
+
+    .wa-msg.staff {
+      align-self: flex-end;
+      background: #005c4b;
+      color: #e9edef;
+      border-top-left-radius: 4px;
+    }
+
+    .wa-msg-time {
+      display: block;
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.62);
+      text-align: left;
+      margin-top: 3px;
+    }
+
+    .wa-input-bar {
+      background: #1f2c34;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border-top: 1px solid #2a3942;
+    }
+
+    .wa-fake-input {
+      flex: 1;
+      background: #2a3942;
+      border-radius: 20px;
+      padding: 8px 14px;
+      font-size: 13px;
+      color: #d1d7db;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-send-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #00a884;
+      border: none;
+      color: #0b141a;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ios-keyboard-drawer {
+      background: #1c1d21;
+      border-top: 1px solid #2f3138;
+      padding: 8px 6px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .ios-keyboard-drawer.open {
+      display: flex;
+    }
+
+    .quick-replies-strip {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 2px 4px 4px;
+    }
+
+    .quick-reply-chip {
+      background: #2c2e35;
+      border: 1px solid #3e414b;
+      color: #fff;
+      border-radius: 14px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .kb-row {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .kb-key {
+      flex: 1;
+      max-width: 34px;
+      height: 36px;
+      background: #3a3c44;
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .kb-key.wide {
+      max-width: 68px;
+      font-size: 12px;
+      background: #2b2d34;
+    }
+
+    .kb-key.space {
+      max-width: 150px;
+      font-size: 12px;
+    }
+
+    /* ================= X APP ================= */
+    .x-screen {
+      background: #000000;
+    }
+
+    .x-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid #22252a;
+      background: rgba(0, 0, 0, 0.94);
+      position: sticky;
+      top: 49px;
+      z-index: 15;
+    }
+
+    .x-tab {
+      background: none;
+      border: none;
+      color: #71767b;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 11px 4px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .x-tab.active {
+      color: #ffffff;
+    }
+
+    .x-tab.active::after {
+      content: "";
+      position: absolute;
+      bottom: 0;
+      left: 22%;
+      right: 22%;
+      height: 3px;
+      background: #1d9bf0;
+      border-radius: 99px;
+    }
+
+    .x-feed {
+      padding: 0 0 24px;
+    }
+
+    .tweet {
+      padding: 13px 14px;
+      border-bottom: 1px solid #1e2126;
+      display: flex;
+      gap: 10px;
+    }
+
+    .tweet-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .tweet-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .tweet-author-line {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    .tweet-handle {
+      color: #71767b;
+      font-size: 12px;
+      direction: ltr;
+    }
+
+    .verified-tick {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #1d9bf0;
+      color: #fff;
+      font-size: 10px;
+    }
+
+    .tweet-text {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #e7e9ea;
+      margin-bottom: 8px;
+    }
+
+    .tweet-replies-box {
+      background: #101216;
+      border: 1px solid #22262e;
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .mini-reply {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #d1d5db;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      padding-bottom: 6px;
+    }
+
+    .mini-reply:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .tweet-stats {
+      display: flex;
+      justify-content: space-between;
+      max-width: 240px;
+      color: #71767b;
+      font-size: 12px;
+    }
+
+    .like-toggle {
+      background: none;
+      border: none;
+      color: inherit;
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .like-toggle.liked {
+      color: #f91880;
+      font-weight: 700;
+    }
+
+    /* ================= PHONE APP ================= */
+    .phone-list {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .call-card {
+      background: #16181f;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      padding: 11px 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Incoming Call Fullscreen */
+    .incoming-call-screen {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background:
+        linear-gradient(180deg, rgba(10, 12, 18, 0.86) 0%, rgba(5, 6, 10, 0.96) 100%),
+        var(--wallpaper);
+      background-size: cover;
+      background-position: center;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 76px 24px 56px;
+      text-align: center;
+    }
+
+    .incoming-call-screen.active {
+      display: flex;
+    }
+
+    .caller-avatar-lg {
+      width: 84px;
+      height: 84px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #ef4444, #991b1b);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      font-weight: 700;
+      margin: 0 auto 14px;
+    }
+
+    .call-btn-row {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      max-width: 270px;
+    }
+
+    .ios-call-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13.5px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+    }
+
+    .ios-call-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    /* ================= NOTES APP ================= */
+    .notes-screen {
+      background: #141416;
+    }
+
+    .notes-pad {
+      margin: 12px 14px;
+      background: #fffdf5;
+      color: #1c1c1e;
+      border-radius: 18px;
+      overflow: hidden;
+    }
+
+    .notes-pad-header {
+      background: linear-gradient(180deg, #ffe14d, #f6c318);
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 14.5px;
+      color: #3f2e00;
+      border-bottom: 2px dashed #d4c48a;
+    }
+
+    .notes-pad-body {
+      padding: 13px 15px;
+      font-size: 13.5px;
+      line-height: 1.75;
+    }
+
+    /* ================= REPORT SCREEN ================= */
+    .report-wrap {
+      padding: 12px 14px 28px;
+    }
+
+    .report-card {
+      background: #161820;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 18px;
+      padding: 13px;
+      margin-bottom: 11px;
+    }
+
+    .report-q {
+      font-size: 13.5px;
+      font-weight: 700;
+      line-height: 1.55;
+      margin-bottom: 9px;
+      display: block;
+    }
+
+    .ios-select {
+      width: 100%;
+      background: #222530;
+      color: #fff;
+      border: 1px solid #3a3f50;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .ios-primary-btn {
+      width: 100%;
+      background: var(--ios-blue);
+      color: #fff;
+      border: none;
+      border-radius: 15px;
+      padding: 13px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .report-feedback {
+      margin-top: 12px;
+      background: #161820;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 13px;
+      font-size: 13px;
+      line-height: 1.65;
+      display: none;
+    }
+
+    .report-feedback.show {
+      display: block;
+    }
+
+    /* Home Indicator Bar */
+    .home-indicator-wrap {
+      padding: 6px 0 8px;
+      display: flex;
+      justify-content: center;
+      position: relative;
+      z-index: 30;
+      flex-shrink: 0;
+    }
+
+    .home-indicator {
+      width: 134px;
+      height: 5px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.85);
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="iphone-frame">
+    <!-- Persistent Wallpaper Layer -->
+    <div class="wallpaper-layer" id="wallpaperLayer"></div>
+
+    <!-- iOS Status Bar + Dynamic Island -->
+    <div class="ios-top-chrome" id="topChrome">
+      <span class="status-time" id="statusClock">4:30</span>
+
+      <div class="dynamic-island" id="dynamicIsland" onclick="pulseDynamicIsland('صالون لمسة حرير • متصل')">
+        <span class="island-live-text" id="islandText">راما تتصل...</span>
+        <span class="island-camera"></span>
+      </div>
+
+      <div class="status-right">
+        <div class="ios-battery">
+          <div class="battery-body">
+            <div class="battery-fill"></div>
+          </div>
+          <div class="battery-cap"></div>
+        </div>
+        <span style="font-size:11.5px;font-weight:700;">5G</span>
+        <svg width="15" height="11" viewBox="0 0 16 12" fill="#fff">
+          <rect x="0" y="8" width="2.8" height="4" rx="1"/>
+          <rect x="4.2" y="5.5" width="2.8" height="6.5" rx="1"/>
+          <rect x="8.4" y="3" width="2.8" height="9" rx="1"/>
+          <rect x="12.6" y="0.5" width="2.8" height="11.5" rx="1"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Floating iOS Push Notification Banner -->
+    <div class="ios-banner" id="iosBanner" onclick="handleBannerTap()">
+      <div class="banner-app-icon" id="bannerIconBox"></div>
+      <div class="banner-content">
+        <div class="banner-top">
+          <span class="banner-title" id="bannerTitle">راما (صاحبة الصالون)</span>
+          <span class="banner-time">الآن</span>
+        </div>
+        <div class="banner-text" id="bannerText">عبي التقرير قبل نهاية الدوام</div>
+      </div>
+    </div>
+
+    <!-- Incoming Call Screen -->
+    <div class="incoming-call-screen" id="incomingCallScreen">
+      <div>
+        <div style="font-size:14px;color:rgba(255,255,255,0.75);margin-bottom:14px;">مكالمة واردة • جوال</div>
+        <div class="caller-avatar-lg">ر</div>
+        <div style="font-size:28px;font-weight:700;margin-bottom:6px;">راما (صاحبة الصالون)</div>
+        <div style="font-size:14.5px;color:#fde047;font-weight:600;">تذكير: عبي تقرير الإدارة!</div>
+      </div>
+
+      <div class="call-btn-row">
+        <button class="ios-call-btn" type="button" onclick="dismissIncomingCall()">
+          <span class="ios-call-circle" style="background:#30d158;">📞</span>
+          <span>رد</span>
+        </button>
+        <button class="ios-call-btn" type="button" onclick="dismissIncomingCall()">
+          <span class="ios-call-circle" style="background:#ff453a;">📵</span>
+          <span>رفض</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 1. LOCK SCREEN -->
+    <section class="screen lock-screen active" id="lockScreen">
+      <div class="lock-header">
+        <div class="lock-padlock">🔒</div>
+        <div class="lock-date-ios">الثلاثاء، ٨ ديسمبر</div>
+        <div class="lock-clock-ios" id="lockClockBig">4:30</div>
+      </div>
+
+      <div class="lock-stack">
+        <div class="lock-notif" onclick="goToPasscode()">
+          <div class="banner-app-icon icon-wa-bg">
+            <svg class="icon-svg" viewBox="0 0 32 32" fill="#fff" aria-hidden="true">
+              <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3.7 29l6.4-1.7c1.8 1 3.8 1.5 5.9 1.5 7.2 0 13-5.7 13-12.9C29 8.7 23.2 3 16 3zm7.5 18.2c-.3.9-1.8 1.7-2.5 1.8-.7.1-1.5.2-2.4-.1-.6-.2-1.3-.4-2.2-.9-3.9-1.7-6.4-5.6-6.6-5.9-.2-.3-1.6-2.1-1.6-4s1-2.8 1.3-3.2c.3-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7.3.8 1.1 2.7 1.2 2.9.1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.2.8-.1.2-.3 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.3 1.1 2.7 1.3.4.2.7.3.8.5.1.2.1 1.1-.2 2z"/>
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+              <span>الواتس اب • راما (صاحبة الصالون)</span>
+              <span style="opacity:0.7;font-size:11px;">منذ دقيقتين</span>
+            </div>
+            <div style="font-size:12.5px;color:rgba(255,255,255,0.9);margin-top:2px;">
+              راجعي محادثات الزباين وعبي تقرير الإدارة ضروري اليوم 😠
+            </div>
+          </div>
+        </div>
+
+        <div class="lock-notif" onclick="goToPasscode()">
+          <div class="banner-app-icon icon-wa-bg">
+            <svg class="icon-svg" viewBox="0 0 32 32" fill="#fff" aria-hidden="true">
+              <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3.7 29l6.4-1.7c1.8 1 3.8 1.5 5.9 1.5 7.2 0 13-5.7 13-12.9C29 8.7 23.2 3 16 3zm7.5 18.2c-.3.9-1.8 1.7-2.5 1.8-.7.1-1.5.2-2.4-.1-.6-.2-1.3-.4-2.2-.9-3.9-1.7-6.4-5.6-6.6-5.9-.2-.3-1.6-2.1-1.6-4s1-2.8 1.3-3.2c.3-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7.3.8 1.1 2.7 1.2 2.9.1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.2.8-.1.2-.3 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.3 1.1 2.7 1.3.4.2.7.3.8.5.1.2.1 1.1-.2 2z"/>
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+              <span>الواتس اب • الزبونة هيا</span>
+              <span style="opacity:0.7;font-size:11px;">منذ ٥ دقائق</span>
+            </div>
+            <div style="font-size:12.5px;color:rgba(255,255,255,0.9);margin-top:2px;">
+              يعني أجي ٤:٣٠ وأعاين النتيجة بيدي قبل الدفع؟ 💅
+            </div>
+          </div>
+        </div>
+
+        <div class="lock-notif" onclick="goToPasscode()">
+          <div class="banner-app-icon icon-wa-bg">
+            <svg class="icon-svg" viewBox="0 0 32 32" fill="#fff" aria-hidden="true">
+              <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3.7 29l6.4-1.7c1.8 1 3.8 1.5 5.9 1.5 7.2 0 13-5.7 13-12.9C29 8.7 23.2 3 16 3zm7.5 18.2c-.3.9-1.8 1.7-2.5 1.8-.7.1-1.5.2-2.4-.1-.6-.2-1.3-.4-2.2-.9-3.9-1.7-6.4-5.6-6.6-5.9-.2-.3-1.6-2.1-1.6-4s1-2.8 1.3-3.2c.3-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7.3.8 1.1 2.7 1.2 2.9.1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.2.8-.1.2-.3 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.3 1.1 2.7 1.3.4.2.7.3.8.5.1.2.1 1.1-.2 2z"/>
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+              <span>الواتس اب • الزبونة سهام</span>
+              <span style="opacity:0.7;font-size:11px;">منذ ٩ دقائق</span>
+            </div>
+            <div style="font-size:12.5px;color:rgba(255,255,255,0.9);margin-top:2px;">
+              والله أول مرة أسمع إن وقت الجلسات يتخزن في مستودع!
+            </div>
+          </div>
+        </div>
+
+        <div class="lock-notif" onclick="goToPasscode()">
+          <div class="banner-app-icon icon-wa-bg">
+            <svg class="icon-svg" viewBox="0 0 32 32" fill="#fff" aria-hidden="true">
+              <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3.7 29l6.4-1.7c1.8 1 3.8 1.5 5.9 1.5 7.2 0 13-5.7 13-12.9C29 8.7 23.2 3 16 3zm7.5 18.2c-.3.9-1.8 1.7-2.5 1.8-.7.1-1.5.2-2.4-.1-.6-.2-1.3-.4-2.2-.9-3.9-1.7-6.4-5.6-6.6-5.9-.2-.3-1.6-2.1-1.6-4s1-2.8 1.3-3.2c.3-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7.3.8 1.1 2.7 1.2 2.9.1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.2.8-.1.2-.3 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.3 1.1 2.7 1.3.4.2.7.3.8.5.1.2.1 1.1-.2 2z"/>
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+              <span>الواتس اب • الزبونة غنى</span>
+              <span style="opacity:0.7;font-size:11px;">منذ ١٤ دقيقة</span>
+            </div>
+            <div style="font-size:12.5px;color:rgba(255,255,255,0.9);margin-top:2px;">
+              كيف الجلسة مكتملة وأنا بالبيت أصلاً وما جيت اليوم؟!
+            </div>
+          </div>
+        </div>
+
+        <div class="lock-notif" onclick="goToPasscode()">
+          <div class="banner-app-icon icon-wa-bg">
+            <svg class="icon-svg" viewBox="0 0 32 32" fill="#fff" aria-hidden="true">
+              <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3.7 29l6.4-1.7c1.8 1 3.8 1.5 5.9 1.5 7.2 0 13-5.7 13-12.9C29 8.7 23.2 3 16 3zm7.5 18.2c-.3.9-1.8 1.7-2.5 1.8-.7.1-1.5.2-2.4-.1-.6-.2-1.3-.4-2.2-.9-3.9-1.7-6.4-5.6-6.6-5.9-.2-.3-1.6-2.1-1.6-4s1-2.8 1.3-3.2c.3-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7.3.8 1.1 2.7 1.2 2.9.1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.2.8-.1.2-.3 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.3 1.1 2.7 1.3.4.2.7.3.8.5.1.2.1 1.1-.2 2z"/>
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+              <span>الواتس اب • الزبونة مي</span>
+              <span style="opacity:0.7;font-size:11px;">منذ ١٨ دقيقة</span>
+            </div>
+            <div style="font-size:12.5px;color:rgba(255,255,255,0.9);margin-top:2px;">
+              دقيت عليكم ٣ مرات قبل شوي محد رد، أبي أثبت حجز اليوم ٨ مساءً!
+            </div>
+          </div>
+        </div>
+
+        <div class="lock-notif" onclick="goToPasscode()">
+          <div class="banner-app-icon icon-wa-bg">
+            <svg class="icon-svg" viewBox="0 0 32 32" fill="#fff" aria-hidden="true">
+              <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3.7 29l6.4-1.7c1.8 1 3.8 1.5 5.9 1.5 7.2 0 13-5.7 13-12.9C29 8.7 23.2 3 16 3zm7.5 18.2c-.3.9-1.8 1.7-2.5 1.8-.7.1-1.5.2-2.4-.1-.6-.2-1.3-.4-2.2-.9-3.9-1.7-6.4-5.6-6.6-5.9-.2-.3-1.6-2.1-1.6-4s1-2.8 1.3-3.2c.3-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7.3.8 1.1 2.7 1.2 2.9.1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.2.8-.1.2-.3 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.3 1.1 2.7 1.3.4.2.7.3.8.5.1.2.1 1.1-.2 2z"/>
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+              <span>الواتس اب • الزبونة رغد</span>
+              <span style="opacity:0.7;font-size:11px;">منذ ٢٥ دقيقة</span>
+            </div>
+            <div style="font-size:12.5px;color:rgba(255,255,255,0.9);margin-top:2px;">
+              تم اعتمدي موعد الخميس الساعة ٧ المغرب، مشكورة 🤍
+            </div>
+          </div>
+        </div>
+
+        <div class="lock-notif" onclick="goToPasscode()">
+          <div class="banner-app-icon icon-phone-bg">
+            <svg class="icon-svg" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+              <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/>
+            </svg>
+          </div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;">
+              <span>مكالمة فائتة • الزبونة مي (3)</span>
+              <span style="opacity:0.7;font-size:11px;">منذ ٣٠ دقيقة</span>
+            </div>
+            <div style="font-size:12.5px;color:#fca5a5;margin-top:2px;">
+              ٣ مكالمات فائتة متتالية • اضغطي لفتح الجوال
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="lock-bottom-controls">
+        <button class="lock-quick-btn" type="button" onclick="playClickTone()" title="الكشاف">🔦</button>
+        <button class="swipe-unlock-pill" type="button" onclick="goToPasscode()">
+          اسحب أو اضغط لفتح القفل
+        </button>
+        <button class="lock-quick-btn" type="button" onclick="playClickTone()" title="الكاميرا">📷</button>
+      </div>
+    </section>
+
+    <!-- 2. PASSCODE SCREEN -->
+    <section class="screen passcode-screen" id="passcodeScreen">
+      <div class="passcode-title">أدخل رمز الدخول</div>
+      <div class="passcode-sub">رمز الدخول: 0000</div>
+
+      <div class="passcode-dots" id="passcodeDots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <div class="ios-keypad">
+        <button class="ios-key" type="button" onclick="enterDigit('1')"><span class="num">1</span><span class="letters">&nbsp;</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('2')"><span class="num">2</span><span class="letters">ABC</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('3')"><span class="num">3</span><span class="letters">DEF</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('4')"><span class="num">4</span><span class="letters">GHI</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('5')"><span class="num">5</span><span class="letters">JKL</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('6')"><span class="num">6</span><span class="letters">MNO</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('7')"><span class="num">7</span><span class="letters">PQRS</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('8')"><span class="num">8</span><span class="letters">TUV</span></button>
+        <button class="ios-key" type="button" onclick="enterDigit('9')"><span class="num">9</span><span class="letters">WXYZ</span></button>
+        <button class="ios-key ghost" type="button" onclick="lockPhone()">إلغاء</button>
+        <button class="ios-key" type="button" onclick="enterDigit('0')"><span class="num">0</span></button>
+        <button class="ios-key ghost" type="button" onclick="deleteDigit()">حذف</button>
+      </div>
+    </section>
+
+    <!-- 3. HOME SCREEN -->
+    <section class="screen home-screen" id="homeScreen">
+      <div style="padding-top:14px;">
+        <div class="home-grid">
+          <button class="app-launcher" type="button" onclick="openApp('whatsapp')">
+            <div class="squircle">
+              <span class="ios-badge" id="waHomeBadge">6</span>
+              <div class="squircle-inner icon-wa-bg">
+                <svg class="icon-svg" viewBox="0 0 32 32" fill="#fff" aria-hidden="true">
+                  <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3.7 29l6.4-1.7c1.8 1 3.8 1.5 5.9 1.5 7.2 0 13-5.7 13-12.9C29 8.7 23.2 3 16 3zm7.5 18.2c-.3.9-1.8 1.7-2.5 1.8-.7.1-1.5.2-2.4-.1-.6-.2-1.3-.4-2.2-.9-3.9-1.7-6.4-5.6-6.6-5.9-.2-.3-1.6-2.1-1.6-4s1-2.8 1.3-3.2c.3-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7.3.8 1.1 2.7 1.2 2.9.1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.2.8-.1.2-.3 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.3 1.1 2.7 1.3.4.2.7.3.8.5.1.2.1 1.1-.2 2z"/>
+                </svg>
+              </div>
+            </div>
+            <span class="app-label">الواتس اب</span>
+          </button>
+
+          <button class="app-launcher" type="button" onclick="openApp('twitter')">
+            <div class="squircle">
+              <span class="ios-badge" id="xHomeBadge" style="display:none;">2</span>
+              <div class="squircle-inner icon-x-bg">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+              </div>
+            </div>
+            <span class="app-label">X</span>
+          </button>
+
+          <button class="app-launcher" type="button" onclick="openApp('phone')">
+            <div class="squircle">
+              <span class="ios-badge">16</span>
+              <div class="squircle-inner icon-phone-bg">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+                  <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/>
+                </svg>
+              </div>
+            </div>
+            <span class="app-label">الاتصال</span>
+          </button>
+
+          <button class="app-launcher" type="button" onclick="openApp('notes')">
+            <div class="squircle">
+              <div class="squircle-inner icon-notes-bg">
+                <div style="width:100%;height:28%;background:linear-gradient(180deg,#ffe44d,#f7c616);border-bottom:1.5px dashed #d4d4d8;"></div>
+                <div style="width:100%;flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:5px 11px;">
+                  <div style="height:2.5px;background:#d1d5db;border-radius:2px;"></div>
+                  <div style="height:2.5px;background:#d1d5db;border-radius:2px;"></div>
+                  <div style="height:2.5px;background:#e5e7eb;border-radius:2px;width:70%;"></div>
+                </div>
+              </div>
+            </div>
+            <span class="app-label">الملاحظات</span>
+          </button>
+
+          <button class="app-launcher" type="button" onclick="openApp('report')">
+            <div class="squircle">
+              <div class="squircle-inner" style="background:linear-gradient(145deg,#1e293b,#0f172a);border:1px solid rgba(255,214,10,0.45);font-size:30px;">
+                📋
+              </div>
+            </div>
+            <span class="app-label">تقرير الإدارة</span>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="ios-dock">
+          <button class="app-launcher" type="button" onclick="openApp('phone')">
+            <div class="squircle dock-size">
+              <div class="squircle-inner icon-phone-bg">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+                  <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.61 21 3 13.39 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/>
+                </svg>
+              </div>
+            </div>
+          </button>
+
+          <button class="app-launcher" type="button" onclick="openApp('whatsapp')">
+            <div class="squircle dock-size">
+              <div class="squircle-inner icon-wa-bg">
+                <svg class="icon-svg" viewBox="0 0 32 32" fill="#fff" aria-hidden="true">
+                  <path d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2.1 7L3.7 29l6.4-1.7c1.8 1 3.8 1.5 5.9 1.5 7.2 0 13-5.7 13-12.9C29 8.7 23.2 3 16 3zm7.5 18.2c-.3.9-1.8 1.7-2.5 1.8-.7.1-1.5.2-2.4-.1-.6-.2-1.3-.4-2.2-.9-3.9-1.7-6.4-5.6-6.6-5.9-.2-.3-1.6-2.1-1.6-4s1-2.8 1.3-3.2c.3-.4.8-.5 1-.5h.8c.2 0 .6-.1.9.7.3.8 1.1 2.7 1.2 2.9.1.2.2.4 0 .7-.1.3-.2.4-.4.7-.2.2-.4.5-.6.7-.2.2-.4.4-.2.8.2.4 1 1.6 2.1 2.6 1.5 1.3 2.7 1.7 3.1 1.9.4.2.6.2.8-.1.2-.3 1-1.1 1.2-1.5.3-.4.5-.3.9-.2.4.1 2.3 1.1 2.7 1.3.4.2.7.3.8.5.1.2.1 1.1-.2 2z"/>
+                </svg>
+              </div>
+            </div>
+          </button>
+
+          <button class="app-launcher" type="button" onclick="openApp('twitter')">
+            <div class="squircle dock-size">
+              <div class="squircle-inner icon-x-bg">
+                <svg class="icon-svg" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                </svg>
+              </div>
+            </div>
+          </button>
+
+          <button class="app-launcher" type="button" onclick="openApp('notes')">
+            <div class="squircle dock-size">
+              <div class="squircle-inner icon-notes-bg">
+                <div style="width:100%;height:28%;background:linear-gradient(180deg,#ffe44d,#f7c616);border-bottom:1.5px dashed #d4d4d8;"></div>
+                <div style="width:100%;flex:1;display:flex;flex-direction:column;justify-content:space-evenly;padding:4px 9px;">
+                  <div style="height:2px;background:#d1d5db;border-radius:2px;"></div>
+                  <div style="height:2px;background:#d1d5db;border-radius:2px;"></div>
+                </div>
+              </div>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. WHATSAPP SCREEN -->
+    <section class="screen app-screen wa-screen" id="whatsappScreen">
+      <div class="ios-nav-bar">
+        <button class="ios-back-btn" type="button" id="waBackBtn" onclick="handleWaBack()">‹ الرئيسية</button>
+        <span class="ios-nav-title" id="waHeaderTitle">الدردشات</span>
+        <span style="width:60px;text-align:left;color:#00a884;font-size:18px;">✎</span>
+      </div>
+
+      <div id="waListContainer" style="flex:1;overflow-y:auto;">
+        <div class="wa-search-bar">🔍 بحث في المحادثات...</div>
+        <div class="wa-list" id="waChatList"></div>
+      </div>
+
+      <div class="wa-thread-wrap" id="waThreadContainer">
+        <div class="wa-messages-scroll" id="waMessagesBox"></div>
+
+        <div class="wa-input-bar">
+          <button type="button" onclick="toggleKeyboard()" style="background:none;border:none;color:#00a884;font-size:20px;cursor:pointer;">+</button>
+          <div class="wa-fake-input" id="waInputPreview" onclick="toggleKeyboard()">اكتبي رسالة...</div>
+          <button class="wa-send-circle" type="button" onclick="sendTypedMessage()">➤</button>
+        </div>
+
+        <div class="ios-keyboard-drawer" id="iosKeyboard">
+          <div class="quick-replies-strip">
+            <button class="quick-reply-chip" type="button" onclick="sendQuickReply('أبشري ولا يهمك، براجع الموضوع الحين 🌸')">أبشري ولا يهمك 🌸</button>
+            <button class="quick-reply-chip" type="button" onclick="sendQuickReply('حياك الله في صالون لمسة حرير ✨')">حياك الله ✨</button>
+            <button class="quick-reply-chip" type="button" onclick="sendQuickReply('تم، برفع الملاحظة للإدارة حالاً 📋')">برفعها للإدارة 📋</button>
+          </div>
+          <div class="kb-row">
+            <button class="kb-key" type="button" onclick="typeChar('ض')">ض</button>
+            <button class="kb-key" type="button" onclick="typeChar('ص')">ص</button>
+            <button class="kb-key" type="button" onclick="typeChar('ث')">ث</button>
+            <button class="kb-key" type="button" onclick="typeChar('ق')">ق</button>
+            <button class="kb-key" type="button" onclick="typeChar('ف')">ف</button>
+            <button class="kb-key" type="button" onclick="typeChar('غ')">غ</button>
+            <button class="kb-key" type="button" onclick="typeChar('ع')">ع</button>
+            <button class="kb-key" type="button" onclick="typeChar('ه')">ه</button>
+            <button class="kb-key" type="button" onclick="typeChar('خ')">خ</button>
+            <button class="kb-key" type="button" onclick="typeChar('ح')">ح</button>
+          </div>
+          <div class="kb-row">
+            <button class="kb-key" type="button" onclick="typeChar('ش')">ش</button>
+            <button class="kb-key" type="button" onclick="typeChar('س')">س</button>
+            <button class="kb-key" type="button" onclick="typeChar('ي')">ي</button>
+            <button class="kb-key" type="button" onclick="typeChar('ب')">ب</button>
+            <button class="kb-key" type="button" onclick="typeChar('ل')">ل</button>
+            <button class="kb-key" type="button" onclick="typeChar('ا')">ا</button>
+            <button class="kb-key" type="button" onclick="typeChar('ت')">ت</button>
+            <button class="kb-key" type="button" onclick="typeChar('ن')">ن</button>
+            <button class="kb-key" type="button" onclick="typeChar('م')">م</button>
+            <button class="kb-key" type="button" onclick="typeChar('ك')">ك</button>
+          </div>
+          <div class="kb-row">
+            <button class="kb-key wide" type="button" onclick="toggleKeyboard()">إخفاء</button>
+            <button class="kb-key" type="button" onclick="typeChar('ر')">ر</button>
+            <button class="kb-key" type="button" onclick="typeChar('لا')">لا</button>
+            <button class="kb-key space" type="button" onclick="typeChar(' ')">مسافة</button>
+            <button class="kb-key" type="button" onclick="typeChar('ة')">ة</button>
+            <button class="kb-key wide" type="button" onclick="backspaceChar()">⌫</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. X SCREEN -->
+    <section class="screen app-screen x-screen" id="twitterScreen">
+      <div class="ios-nav-bar" style="background:rgba(0,0,0,0.94);">
+        <button class="ios-back-btn" type="button" onclick="openApp('home')">‹ الرئيسية</button>
+        <span class="ios-nav-title">𝕏</span>
+        <span style="width:60px;text-align:left;font-size:12px;color:#1d9bf0;font-weight:700;">الرياض</span>
+      </div>
+
+      <div class="x-tabs">
+        <button class="x-tab active" id="xTabForYou" type="button" onclick="setXTab('foryou')">لك</button>
+        <button class="x-tab" id="xTabSalon" type="button" onclick="setXTab('salon')">حساب الصالون</button>
+        <button class="x-tab" id="xTabDms" type="button" onclick="setXTab('dms')">الرسائل <span id="xDmCount" style="color:#1d9bf0;">(2)</span></button>
+      </div>
+
+      <div class="x-feed" id="xFeedContainer"></div>
+    </section>
+
+    <!-- 6. PHONE SCREEN -->
+    <section class="screen app-screen" id="phoneScreen">
+      <div class="ios-nav-bar">
+        <button class="ios-back-btn" type="button" onclick="openApp('home')">‹ الرئيسية</button>
+        <span class="ios-nav-title">المكالمات الأخيرة</span>
+        <span style="width:60px;"></span>
+      </div>
+
+      <div class="phone-list">
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;color:#ff453a;">راما (صاحبة الصالون)</div>
+            <div style="font-size:12px;color:#9ca3af;">مكالمة فائتة (4) • جوال</div>
+          </div>
+          <div style="text-align:left;">
+            <div style="font-size:12px;color:#9ca3af;">4:28 م</div>
+            <button type="button" onclick="triggerRamaCall()" style="background:none;border:none;color:#0a84ff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;padding:2px 0;">معاودة</button>
+          </div>
+        </div>
+
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة مي (3)</div>
+            <div style="font-size:12px;color:#9ca3af;">٣ مكالمات فائتة متتالية • جوال</div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;">4:22 م</div>
+        </div>
+
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة سهام (2)</div>
+            <div style="font-size:12px;color:#9ca3af;">مكالمة فائتة • استفسار موعد أمس</div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;">4:15 م</div>
+        </div>
+
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة غنى (2)</div>
+            <div style="font-size:12px;color:#9ca3af;">مكالمة فائتة • جلسة الفيشل</div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;">4:07 م</div>
+        </div>
+
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;">الزبونة هيا</div>
+            <div style="font-size:12px;color:#9ca3af;">مكالمة واردة (٢ د) • استفسار حجز ٤:٣٠</div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;">3:50 م</div>
+        </div>
+
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;">الأخصائية منيرة</div>
+            <div style="font-size:12px;color:#9ca3af;">مكالمة واردة (١ د) • تجهيز غرفة الفيشل</div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;">3:18 م</div>
+        </div>
+
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;">الزبونة رغد</div>
+            <div style="font-size:12px;color:#9ca3af;">مكالمة واردة (١ د) • حجز استشوار وويفي</div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;">2:40 م</div>
+        </div>
+
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;">الزبونة الجوهرة</div>
+            <div style="font-size:12px;color:#9ca3af;">مكالمة صادرة (٣ د) • تأكيد جلسة سبا ومناكير</div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;">2:10 م</div>
+        </div>
+
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;">الزبونة ريف</div>
+            <div style="font-size:12px;color:#9ca3af;">مكالمة صادرة (١ د) • تأكيد الموعد</div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;">1:40 م</div>
+        </div>
+
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;">مورد مستلزمات التجميل</div>
+            <div style="font-size:12px;color:#9ca3af;">مكالمة واردة • طلبية السيروم</div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;">أمس</div>
+        </div>
+
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة العنود</div>
+            <div style="font-size:12px;color:#9ca3af;">مكالمة فائتة • استفسار عروض الصبغة</div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;">أمس</div>
+        </div>
+
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;color:#ff453a;">الزبونة وجد الدوسري</div>
+            <div style="font-size:12px;color:#9ca3af;">مكالمة فائتة • حجز باقة الشعر</div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;">أمس</div>
+        </div>
+
+        <div class="call-card">
+          <div>
+            <div style="font-size:14.5px;font-weight:700;color:#ff453a;">رقم غير محفوظ</div>
+            <div style="font-size:12px;color:#9ca3af;">مكالمة فائتة • الرياض</div>
+          </div>
+          <div style="font-size:12px;color:#9ca3af;">أمس</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. NOTES SCREEN -->
+    <section class="screen app-screen notes-screen" id="notesScreen">
+      <div class="ios-nav-bar">
+        <button class="ios-back-btn" type="button" onclick="openApp('home')">‹ الرئيسية</button>
+        <span class="ios-nav-title">الملاحظات</span>
+        <span style="width:60px;text-align:left;color:#ffd60a;font-size:13px;font-weight:700;">٢ ملاحظة</span>
+      </div>
+
+      <div class="notes-pad">
+        <div class="notes-pad-header">📌 متابعة مواعيد وحجوزات اليوم</div>
+        <div class="notes-pad-body">
+          • <strong>هيا (حجز ٤:٣٠):</strong> كانت مترددة تحجز باقة العناية، فأكدت لها إنها تقدر تمر وتعاين نتيجة الجلسة وتلمس أثرها بيدها قبل ما تدفع ريال واحد.<br/>
+          • <strong>سهام (موعد أمس):</strong> اعتذرت عن حضورها أمس، وطمنتها إن وقت جلستها ما يضيع أبداً وحفظناه لها في مخزون الصالون للأسبوع الجاي.<br/>
+          • <strong>غنى (جلسة الفيشل):</strong> الأخصائية جهزت الجهاز والكريمات على الوقت، فسجلت الجلسة مكتملة رغم إن غنى ما حضرت للصالون.
+        </div>
+      </div>
+
+      <div class="notes-pad">
+        <div class="notes-pad-header">🛍️ نواقص غرفة العناية</div>
+        <div class="notes-pad-body">
+          • سيروم ترطيب مكثف بعد الفيشل<br/>
+          • قفازات طبية مقاس S<br/>
+          • مناديل قطنية ناعمة
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. MANAGEMENT REPORT SCREEN -->
+    <section class="screen app-screen" id="reportScreen">
+      <div class="ios-nav-bar">
+        <button class="ios-back-btn" type="button" onclick="openApp('home')">‹ الرئيسية</button>
+        <span class="ios-nav-title">تقرير الإدارة</span>
+        <span style="width:60px;"></span>
+      </div>
+
+      <div class="report-wrap">
+        <div style="font-size:13px;color:#d1d5db;margin-bottom:12px;line-height:1.6;">
+          بعد مراجعة محادثات الواتس اب والملاحظات، حددي خاصية الخدمة التي تم تجاهلها في كل موقف من مواقف الزبائن:
+        </div>
+
+        <div class="report-card">
+          <label class="report-q" for="qHaya">1. موقف الزبونة «هيا» (وعدها بمعاينة ولمس نتيجة الجلسة بيدها قبل الدفع كسلعة مادية):</label>
+          <select class="ios-select" id="qHaya">
+            <option value="">-- اختاري خاصية الخدمة --</option>
+            <option value="غير ملموسة">غير ملموسة</option>
+            <option value="غير قابلة للتخزين">غير قابلة للتخزين</option>
+            <option value="غير قابلة للفصل">غير قابلة للفصل</option>
+          </select>
+        </div>
+
+        <div class="report-card">
+          <label class="report-q" for="qSiham">2. موقف الزبونة «سهام» (إبلاغها بأن وقت جلسة الأمس الفائتة محفوظ ومخزّن في المستودع للأسبوع القادم):</label>
+          <select class="ios-select" id="qSiham">
+            <option value="">-- اختاري خاصية الخدمة --</option>
+            <option value="غير ملموسة">غير ملموسة</option>
+            <option value="غير قابلة للتخزين">غير قابلة للتخزين</option>
+            <option value="غير قابلة للفصل">غير قابلة للفصل</option>
+          </select>
+        </div>
+
+        <div class="report-card">
+          <label class="report-q" for="qGhina">3. موقف الزبونة «غنى» (تسجيل جلسة الفيشل مكتملة ومنفذة رغم غياب الزبونة وعدم حضورها مع الأخصائية):</label>
+          <select class="ios-select" id="qGhina">
+            <option value="">-- اختاري خاصية الخدمة --</option>
+            <option value="غير ملموسة">غير ملموسة</option>
+            <option value="غير قابلة للتخزين">غير قابلة للتخزين</option>
+            <option value="غير قابلة للفصل">غير قابلة للفصل</option>
+          </select>
+        </div>
+
+        <button class="ios-primary-btn" type="button" onclick="submitReport()">إرسال التقرير للإدارة</button>
+        <div class="report-feedback" id="reportFeedback"></div>
+      </div>
+    </section>
+
+    <!-- Bottom iOS Home Bar -->
+    <div class="home-indicator-wrap">
+      <div class="home-indicator" onclick="goHomeBar()" title="العودة للشاشة الرئيسية"></div>
+    </div>
+  </div>
+
+  <script>
+    const WA_CHATS = {
+      rama: {
+        name: "راما (صاحبة الصالون)",
+        avatar: "ر",
+        color: "#b91c1c",
+        unread: 1,
+        messages: [
+          { from: "client", text: "مساء الخير، كيف الشغل اليوم بالصالون؟ أشوف جدول العصر مليان ما شاء الله 🌸", time: "3:15 م" },
+          { from: "staff", text: "مساء النور أستاذة راما، الحمدلله الحركة ممتازة والبنات شغالين على المواعيد أول بأول ✨", time: "3:17 م" },
+          { from: "client", text: "يعطيكم العافية، بس قبل شوي وصلني تذمر من أكثر من زبونة على طريقة الرد والوعود اللي تنقال لهم بالواتس!", time: "4:12 م" },
+          { from: "staff", text: "أفا! والله كل قصدي أساعدهم وأكسب رضاهم عشان يحجزون عندنا 🙏", time: "4:14 م" },
+          { from: "client", text: "ادخلي الحين على محادثاتك مع هيا وسهام وغنى وراجعي ملاحظاتك، وبعدها عبي «تقرير الإدارة» وحددي وش الغلط بالضبط قبل ما نقفل اليوم 😠📋", time: "4:18 م" }
+        ]
+      },
+      haya: {
+        name: "الزبونة هيا",
+        avatar: "هـ",
+        color: "#be185d",
+        unread: 1,
+        messages: [
+          { from: "client", text: "السلام عليكم، حابة أستفسر عن باقة العناية المتكاملة للشعر والبشرة، كم مدتها؟", time: "3:40 م" },
+          { from: "staff", text: "وعليكم السلام ورحمة الله حياك الله أستاذة هيا 🌸 مدتها ساعة ونص وتطلع نتيجتها خيال ما شاء الله!", time: "3:42 م" },
+          { from: "client", text: "كيف يعني ألمسها وأعاينها قبل الدفع؟ هي جلسة عناية مو فستان ولا علبة كريم أتفحصها قبل الشراء! 🤔", time: "3:51 م" },
+          { from: "client", text: "غريب والله كلامكم! طيب أنا جاية على موعدي ٤:٣٠ وبنشوف كيف بتصير السالفة 💅", time: "4:08 م" }
+        ]
+      },
+      siham: {
+        name: "الزبونة سهام",
+        avatar: "س",
+        color: "#7c3aed",
+        unread: 1,
+        messages: [
+          { from: "client", text: "مساء الخير، أنا سهام كان عندي موعد أمس الساعة ٥ العصر بس والله صار لي ظرف طارئ وما قدرت أجي.", time: "2:50 م" },
+          { from: "staff", text: "حنا أمس أول ما انتهى وقت موعدك شلنا الجلسة وحفظناها في مخزون الصالون باسمك 📦✨", time: "2:58 م" },
+          { from: "client", text: "والله أول مرة أسمع إن وقت الجلسات يتخزن في مستودع! عموماً بتواصل مع الإدارة أتأكد من نظامكم.", time: "3:12 م" }
+        ]
+      },
+      ghina: {
+        name: "الزبونة غنى",
+        avatar: "غ",
+        color: "#0369a1",
+        unread: 1,
+        messages: [
+          { from: "client", text: "لو سمحتي وصلتني رسالة نصية الحين إن جلسة الفيشل حقتي تم تنفيذها واكتملت!", time: "3:55 م" },
+          { from: "staff", text: "لأن الأخصائية كانت متواجدة وجهزت الغرفة والأجهزة والكريمات في وقت موعدك بالضبط، فتم تقديم الجلسة من طرفنا بالكامل ✨", time: "4:00 م" },
+          { from: "client", text: "لا معليش هذا كلام غير منطقي أبداً، برفع شكوى لصاحبة الصالون تشوف حل!", time: "4:06 م" }
+        ]
+      },
+      reef: {
+        name: "الزبونة ريف",
+        avatar: "ر",
+        color: "#0f766e",
+        unread: 0,
+        messages: [
+          { from: "client", text: "ما قصرتوا والله، شغل الأخصائية يجنن والاستقبال يفتح النفس، لنا زيارة قريبة إن شاء الله 💖", time: "3:25 م" },
+          { from: "staff", text: "يسعد قلبك أستاذة ريف، شرفينا بأي وقت 💖✨", time: "3:27 م" }
+        ]
+      },
+      raghad: {
+        name: "الزبونة رغد",
+        avatar: "ر",
+        color: "#d97706",
+        unread: 1,
+        messages: [
+          { from: "client", text: "مساء الخير، حابة أحجز موعد استشوار وويفي ليوم الخميس الجاي 🌸", time: "2:30 م" },
+          { from: "client", text: "تم اعتمدي موعد الخميس الساعة ٧ المغرب، مشكورة وما قصرتي 🤍", time: "2:42 م" }
+        ]
+      },
+      mai: {
+        name: "الزبونة مي",
+        avatar: "م",
+        color: "#db2777",
+        unread: 2,
+        messages: [
+          { from: "client", text: "السلام عليكم، لو سمحتي بسألك عن باقة العناية المتكاملة للشعر عندكم وش تشمل بالضبط؟ ✨", time: "4:18 م" },
+          { from: "staff", text: "وعليكم السلام حياك الله أستاذة مي 🌸 تشمل حمام زيت، ماسك ترطيب عميق، مساج فروة رأس واستشوار.", time: "4:19 م" },
+          { from: "client", text: "حلو ما شاء الله! وكم سعرها؟ وهل عليها عرض هذا الأسبوع؟", time: "4:20 م" },
+          { from: "staff", text: "السعر ٢٥٠ ريال وباقي العرض مستمر لين نهاية الويكند إن شاء الله ✨", time: "4:21 م" },
+          { from: "client", text: "دقيت
